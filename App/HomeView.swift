@@ -87,7 +87,8 @@ private struct ProfileRow: View {
                         Text(profile.summary).font(.subheadline)
                             .foregroundStyle(profile.needsApps ? Color.orange : Color.secondary)
                     }
-                    Spacer(minLength: 0)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .contentShape(.rect)
             }
@@ -96,6 +97,7 @@ private struct ProfileRow: View {
             if profile.needsApps {
                 Button("Chọn app", action: onOpen)
                     .fontWeight(.semibold)
+                    .fixedSize()
                     .accessibilityLabel("Chọn app cho \(profile.name)")
             } else {
                 Button(action: onStart) {

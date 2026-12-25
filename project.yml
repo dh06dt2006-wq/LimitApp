@@ -1,0 +1,106 @@
+name: LimitApp
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    # Đổi 2 dòng này thành của bạn.
+    BASE_BUNDLE_ID: com.example.limitapp
+    DEVELOPMENT_TEAM: ""
+    APP_GROUP_ID: group.$(BASE_BUNDLE_ID)
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  LimitApp:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: LimitApp
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: vi
+        AppGroupID: $(APP_GROUP_ID)
+        NSFaceIDUsageDescription: Xác nhận chính chủ để kết thúc phiên cho mượn.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements: &entitlements
+      path: Generated/App.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+    dependencies:
+      - target: LimitAppMonitor
+      - target: LimitAppShield
+
+  LimitAppMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [MonitorExtension, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).monitor
+    info:
+      path: Generated/Monitor-Info.plist
+      properties:
+        CFBundleDisplayName: LimitApp Monitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).LendActivityMonitor
+    entitlements:
+      <<: *entitlements
+      path: Generated/Monitor.entitlements
+
+  LimitAppShield:
+    type: app-extension
+    platform: iOS
+    sources: [ShieldExtension, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).shield
+    info:
+      path: Generated/Shield-Info.plist
+      properties:
+        CFBundleDisplayName: LimitApp Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).LendShieldConfiguration
+    entitlements:
+      <<: *entitlements
+      path: Generated/Shield.entitlements
+
+  LimitAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    # Chỉ test logic thuần, không cần host app hay entitlement.
+    sources: [Tests, Shared/LendTiming.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  LimitApp:
+    build:
+      targets:
+        LimitApp: all
+        LimitAppTests: [test]
+    test:
+      targets: [LimitAppTests]

@@ -69,16 +69,19 @@ struct SessionView: View {
             }
             .frame(width: 240, height: 240)
         }
-        Text("Đưa máy được rồi. Về màn hình chính để mở app được phép.")
-            .multilineTextAlignment(.center)
-            .foregroundStyle(.secondary)
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Được dùng").font(.headline)
-            AllowedApps(profile: session.profile)
+        // Khi khóa đã mất hiệu lực, không được nói là các app đang bị khóa.
+        if !session.limitsRemoved {
+            Text("Đưa máy được rồi. Về màn hình chính để mở app được phép.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Được dùng").font(.headline)
+                AllowedApps(profile: session.profile)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
     }
 
     @ViewBuilder private var expiredContent: some View {

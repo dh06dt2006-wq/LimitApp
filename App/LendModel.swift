@@ -16,7 +16,10 @@ final class LendModel {
 
     init() {
         #if DEBUG
-        if let screen = DemoScreen.current { return loadDemo(screen) }
+        if let screen = DemoScreen.current {
+            loadDemo(screen)
+            return
+        }
         #endif
         refresh()
     }

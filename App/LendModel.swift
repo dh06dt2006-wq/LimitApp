@@ -113,7 +113,7 @@ enum DemoScreen: String {
 extension LendModel {
     private func loadDemo(_ screen: DemoScreen) {
         isAuthorized = screen != .permission
-        profiles = [.callOnly] + LendProfile.templates.prefix(2)
+        profiles = Array(LendProfile.templates.prefix(3))
         history = [
             LendRecord(id: UUID(), name: "Cho con xem", symbol: "figure.and.child.holdinghands",
                        startDate: .now - 9000, finishDate: .now - 6300, ranOut: true, extensionCount: 1),
@@ -122,10 +122,10 @@ extension LendModel {
         ]
         switch screen {
         case .active, .owner:
-            session = LendSession(id: UUID(), profile: profiles[1], startDate: .now - 600, endDate: .now + 1200)
+            session = LendSession(id: UUID(), profile: profiles[0], startDate: .now - 600, endDate: .now + 1200)
             isOwnerUnlocked = screen == .owner
         case .expired:
-            session = LendSession(id: UUID(), profile: profiles[1], startDate: .now - 1800, endDate: .now)
+            session = LendSession(id: UUID(), profile: profiles[0], startDate: .now - 1800, endDate: .now)
             moreTimeRequested = true
         default: break
         }

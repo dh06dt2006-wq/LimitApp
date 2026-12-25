@@ -4,11 +4,12 @@ import Foundation
 import ManagedSettings
 
 enum LendError: LocalizedError {
-    case notAuthorized, tooManyApps, alreadyLending, invalidDuration
+    case notAuthorized, noAppSelected, tooManyApps, alreadyLending, invalidDuration
 
     var errorDescription: String? {
         switch self {
         case .notAuthorized: "Chưa có quyền Thời gian sử dụng. Hãy mở LimitApp và cấp quyền."
+        case .noAppSelected: "Kịch bản này chưa chọn app. Hãy mở LimitApp và chọn app được dùng."
         case .tooManyApps: "Chỉ chọn được tối đa \(LendController.maxAllowedApps) app."
         case .alreadyLending: "Đang có phiên cho mượn. Chủ máy cần kết thúc phiên đó trước."
         case .invalidDuration: "Thời gian cho mượn không hợp lệ."
@@ -26,6 +27,7 @@ enum LendController {
         // Phiên đã hết giờ cũng bị chặn: nếu không, người mượn có thể tự gia hạn qua Phím tắt.
         guard LendStore.session == nil else { throw LendError.alreadyLending }
         guard AuthorizationCenter.shared.authorizationStatus == .approved else { throw LendError.notAuthorized }
+        guard !profile.needsApps else { throw LendError.noAppSelected }
         guard profile.selection.applicationTokens.count <= maxAllowedApps else { throw LendError.tooManyApps }
         guard (1...LendTiming.maximumMinutes).contains(profile.minutes) else { throw LendError.invalidDuration }
 

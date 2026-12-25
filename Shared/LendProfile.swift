@@ -13,11 +13,15 @@ struct LendProfile: Codable, Identifiable, Equatable {
     var blocksPurchases = true
     var filtersAdultWeb = false
 
-    /// Không chọn app nào vẫn hữu ích: iOS không cho khóa Điện thoại, nên người mượn vẫn gọi được.
-    var isCallOnly: Bool { selection.applicationTokens.isEmpty }
+    /// "Gọi nhờ" không cần chọn app: iOS không cho khóa Điện thoại, nên người mượn vẫn gọi được.
+    var isCallOnly: Bool { id == Self.callOnly.id && selection.applicationTokens.isEmpty }
+
+    /// Quên chọn app: phải chọn xong mới bắt đầu được.
+    var needsApps: Bool { selection.applicationTokens.isEmpty && !isCallOnly }
 
     var summary: String {
-        let apps = isCallOnly ? "Chỉ gọi điện" : "\(selection.applicationTokens.count) app"
+        let count = selection.applicationTokens.count
+        let apps = isCallOnly ? "Chỉ gọi điện" : needsApps ? "Chưa chọn app" : "\(count) app"
         return "\(minutes) phút · \(apps)"
     }
 
@@ -29,6 +33,7 @@ struct LendProfile: Codable, Identifiable, Equatable {
 
     static var templates: [LendProfile] {
         [
+            callOnly, // Để lấy lại được nếu lỡ xóa.
             LendProfile(name: "Cho con xem", symbol: "figure.and.child.holdinghands", minutes: 30, filtersAdultWeb: true),
             LendProfile(name: "Bạn mượn", symbol: "person.2.fill", minutes: 15),
             LendProfile(name: "Chơi game", symbol: "gamecontroller.fill", minutes: 20),

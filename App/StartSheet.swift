@@ -74,6 +74,8 @@ struct AllowedApps: View {
     var body: some View {
         if profile.isCallOnly {
             Label("Chỉ gọi điện, mọi app khác bị khóa", systemImage: "phone.fill")
+        } else if profile.needsApps {
+            Label("Chưa chọn app", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
         } else {
             ForEach(Array(profile.selection.applicationTokens), id: \.self) { Label($0) }
         }

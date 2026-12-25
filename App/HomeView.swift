@@ -8,7 +8,7 @@ struct HomeView: View {
     @State private var isShowingHelp = false
 
     private var suggestions: [LendProfile] {
-        LendProfile.templates.filter { template in !model.profiles.contains { $0.name == template.name } }
+        LendProfile.templates.filter { template in !model.profiles.contains { $0.id == template.id || $0.name == template.name } }
     }
 
     var body: some View {
@@ -18,7 +18,7 @@ struct HomeView: View {
                     ForEach(model.profiles) { profile in
                         ProfileRow(
                             profile: profile,
-                            onOpen: { starting = profile },
+                            onOpen: { if profile.needsApps { editing = profile } else { starting = profile } },
                             onStart: { Task { await model.start(profile) } }
                         )
                         .swipeActions {
@@ -62,7 +62,7 @@ struct HomeView: View {
         #if DEBUG
         .task {
             switch DemoScreen.current {
-            case .start: starting = model.profiles[1]
+            case .start: starting = model.profiles[0]
             case .edit: editing = model.profiles[1]
             case .history: isShowingHistory = true
             default: break
@@ -84,18 +84,25 @@ private struct ProfileRow: View {
                     ProfileIcon(symbol: profile.symbol)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(profile.name).font(.headline).foregroundStyle(Color.primary)
-                        Text(profile.summary).font(.subheadline).foregroundStyle(Color.secondary)
+                        Text(profile.summary).font(.subheadline)
+                            .foregroundStyle(profile.needsApps ? Color.orange : Color.secondary)
                     }
                     Spacer(minLength: 0)
                 }
                 .contentShape(.rect)
             }
-            .accessibilityHint("Đổi thời gian trước khi bắt đầu")
+            .accessibilityHint(profile.needsApps ? "Chọn app được dùng" : "Đổi thời gian trước khi bắt đầu")
 
-            Button(action: onStart) {
-                Image(systemName: "play.circle.fill").font(.system(size: 40))
+            if profile.needsApps {
+                Button("Chọn app", action: onOpen)
+                    .fontWeight(.semibold)
+                    .accessibilityLabel("Chọn app cho \(profile.name)")
+            } else {
+                Button(action: onStart) {
+                    Image(systemName: "play.circle.fill").font(.system(size: 40))
+                }
+                .accessibilityLabel("Bắt đầu ngay: \(profile.name), \(profile.summary)")
             }
-            .accessibilityLabel("Bắt đầu ngay: \(profile.name), \(profile.summary)")
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 6)

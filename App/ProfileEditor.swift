@@ -37,12 +37,14 @@ struct ProfileEditor: View {
 
                 Section {
                     AllowedApps(profile: profile)
-                    Button(profile.isCallOnly ? "Chọn app được dùng" : "Thay đổi app") { isPickingApps = true }
+                    Button(profile.selection.applicationTokens.isEmpty ? "Chọn app được dùng" : "Thay đổi app") { isPickingApps = true }
                 } header: {
                     Text("Được dùng")
                 } footer: {
                     if hasTooManyApps {
                         Text("Chỉ chọn được tối đa \(LendController.maxAllowedApps) app.").foregroundStyle(.red)
+                    } else if profile.needsApps {
+                        Text("Cần chọn ít nhất một app thì mới bắt đầu được. Bạn vẫn có thể lưu và chọn sau.")
                     }
                 }
 

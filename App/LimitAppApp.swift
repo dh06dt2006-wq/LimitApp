@@ -9,8 +9,11 @@ struct LimitAppApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .tint(.indigo)
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { model.refresh() }
+                    // Không để quyền chủ máy còn mở khi máy đã sang tay người khác.
+                    if phase == .background { model.isOwnerUnlocked = false }
                 }
         }
     }

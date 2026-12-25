@@ -21,5 +21,21 @@ jobs:
         run: |
           set -o pipefail
           device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcodebuild test -project LimitApp.xcodeproj -scheme LimitApp \
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcodebuild test -project LimitApp.xcodeproj -scheme LimitApp -derivedDataPath build \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO
+      - name: Chụp màn hình
+        run: |
+          mkdir -p shots
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/LimitApp.app
+          for screen in permission home start edit active expired owner history; do
+            SIMCTL_CHILD_LIMITAPP_DEMO=$screen xcrun simctl launch --terminate-running-process "$DEVICE" com.example.limitapp
+            sleep 6
+            xcrun simctl io "$DEVICE" screenshot "shots/$screen.png"
+            sips -Z 1100 "shots/$screen.png" > /dev/null
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots

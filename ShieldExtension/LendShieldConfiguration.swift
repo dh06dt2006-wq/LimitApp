@@ -17,19 +17,35 @@ class LendShieldConfiguration: ShieldConfigurationDataSource {
     ) -> ShieldConfiguration { make() }
 
     private func make() -> ShieldConfiguration {
-        let expired = LendStore.session?.phase() == .expired
-        return ShieldConfiguration(
+        guard LendStore.session?.phase() == .expired else {
+            return shield(
+                symbol: "lock.fill", title: "App này đang bị khóa",
+                subtitle: "Chủ máy chỉ cho phép dùng một số app."
+            )
+        }
+        if LendStore.moreTimeRequested {
+            return shield(
+                symbol: "paperplane.fill", title: "Đã gửi yêu cầu",
+                subtitle: "Hãy đưa máy cho chủ máy để được dùng thêm."
+            )
+        }
+        return shield(
+            symbol: "hourglass.bottomhalf.filled", title: "Hết giờ mượn máy",
+            subtitle: "Vui lòng trả máy lại cho chủ máy.", secondaryButton: "Xin thêm giờ"
+        )
+    }
+
+    private func shield(
+        symbol: String, title: String, subtitle: String, secondaryButton: String? = nil
+    ) -> ShieldConfiguration {
+        ShieldConfiguration(
             backgroundBlurStyle: .systemThickMaterial,
-            icon: UIImage(systemName: expired ? "hourglass.bottomhalf.filled" : "lock.fill"),
-            title: .init(text: expired ? "Hết giờ mượn máy" : "App này đang bị khóa", color: .label),
-            subtitle: .init(
-                text: expired
-                    ? "Vui lòng trả máy lại cho chủ máy."
-                    : "Chủ máy chỉ cho phép dùng một số app.",
-                color: .secondaryLabel
-            ),
+            icon: UIImage(systemName: symbol)?.withTintColor(.systemIndigo, renderingMode: .alwaysOriginal),
+            title: .init(text: title, color: .label),
+            subtitle: .init(text: subtitle, color: .secondaryLabel),
             primaryButtonLabel: .init(text: "Đóng", color: .white),
-            primaryButtonBackgroundColor: .systemBlue
+            primaryButtonBackgroundColor: .systemIndigo,
+            secondaryButtonLabel: secondaryButton.map { .init(text: $0, color: .systemIndigo) }
         )
     }
 }

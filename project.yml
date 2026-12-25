@@ -33,6 +33,7 @@ targets:
         CFBundleDevelopmentRegion: vi
         AppGroupID: $(APP_GROUP_ID)
         NSFaceIDUsageDescription: Xác nhận chính chủ để kết thúc phiên cho mượn.
+        NSSupportsLiveActivities: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     entitlements: &entitlements
@@ -43,6 +44,8 @@ targets:
     dependencies:
       - target: LimitAppMonitor
       - target: LimitAppShield
+      - target: LimitAppShieldAction
+      - target: LimitAppWidget
 
   LimitAppMonitor:
     type: app-extension
@@ -85,6 +88,43 @@ targets:
     entitlements:
       <<: *entitlements
       path: Generated/Shield.entitlements
+
+  LimitAppShieldAction:
+    type: app-extension
+    platform: iOS
+    sources: [ShieldActionExtension, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).shieldaction
+    info:
+      path: Generated/ShieldAction-Info.plist
+      properties:
+        CFBundleDisplayName: LimitApp Shield Action
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).LendShieldAction
+    entitlements:
+      <<: *entitlements
+      path: Generated/ShieldAction.entitlements
+
+  LimitAppWidget:
+    type: app-extension
+    platform: iOS
+    sources: [WidgetExtension, App/LendActivityAttributes.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).widget
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: LimitApp
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
   LimitAppTests:
     type: bundle.unit-test

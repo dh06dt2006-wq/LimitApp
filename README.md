@@ -3,6 +3,16 @@
 App iPhone để cho người khác mượn máy: chỉ dùng được các app bạn chọn, trong thời gian bạn đặt.
 Hết giờ, mọi app khóa được sẽ bị khóa cho tới khi chủ máy xác nhận bằng Face ID hoặc mật mã.
 
+## Tính năng
+
+- **Kịch bản**: lưu sẵn "ai mượn, dùng app gì, bao lâu", bắt đầu bằng một chạm. Có sẵn "Gọi nhờ".
+- **Cho thêm giờ**: chủ máy xác thực rồi thêm 5, 15 hoặc 30 phút, kể cả khi đã hết giờ.
+- **Xin thêm giờ**: người mượn bấm trên màn hình chặn, chủ máy nhận thông báo.
+- **Đếm ngược** trên màn hình khóa và Dynamic Island.
+- **Phím tắt / Siri / Nút tác vụ** cho từng kịch bản.
+- **Bảo vệ thêm**: chặn mua hàng trong app, lọc web người lớn.
+- **Lịch sử** 100 lần cho mượn gần nhất, chỉ lưu trên máy.
+
 ## Chạy app
 
 Cần Mac có Xcode, iPhone thật chạy iOS 17 trở lên và tài khoản Apple Developer trả phí
@@ -14,7 +24,7 @@ Cần Mac có Xcode, iPhone thật chạy iOS 17 trở lên và tài khoản App
 4. Chọn iPhone của bạn rồi Run.
 
 Để đưa lên TestFlight hoặc App Store, phải xin Apple cấp quyền **Family Controls (Distribution)**
-cho cả 3 bundle ID (app, `.monitor`, `.shield`).
+cho 4 bundle ID: app, `.monitor`, `.shield` và `.shieldaction`.
 
 ## Giới hạn của iOS
 
@@ -29,6 +39,8 @@ cho cả 3 bundle ID (app, `.monitor`, `.shield`).
 - `App/`: giao diện, xác thực chủ máy, phím tắt "Cho mượn máy".
 - `MonitorExtension/`: hệ thống gọi khi hết giờ, kể cả khi app đã tắt.
 - `ShieldExtension/`: màn hình hiện trên app bị khóa.
+- `ShieldActionExtension/`: nút "Xin thêm giờ".
+- `WidgetExtension/`: đếm ngược (Live Activity).
 - `Shared/`: logic phiên cho mượn.
 
 Lịch của iOS tối thiểu 15 phút; phiên ngắn hơn dùng `warningTime`, xem `Shared/LendTiming.swift`.
@@ -39,3 +51,9 @@ Lịch của iOS tối thiểu 15 phút; phiên ngắn hơn dùng `warningTime`,
 - Phiên qua nửa đêm, và phiên có khởi động lại máy.
 - Trong phiên: không xóa được LimitApp, và LimitApp vẫn mở được để kết thúc.
 - Khi hết giờ: chạy lại phím tắt không gia hạn được.
+- Cho thêm giờ khi đang chạy và khi đã hết giờ; lịch cũ không được khóa sớm phiên mới.
+- "Xin thêm giờ" có gửi thông báo; đếm ngược hiện cả khi bắt đầu bằng phím tắt.
+- Chặn mua hàng và lọc web có hiệu lực.
+
+Xem giao diện với dữ liệu mẫu trên simulator (bản Debug): đặt biến môi trường `LIMITAPP_DEMO`
+thành `home`, `start`, `edit`, `active`, `expired`, `owner`, `history` hoặc `permission`.

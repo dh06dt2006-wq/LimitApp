@@ -4,12 +4,11 @@ import Foundation
 import ManagedSettings
 
 enum LendError: LocalizedError {
-    case notAuthorized, noAppSelected, tooManyApps, alreadyLending, invalidDuration
+    case notAuthorized, tooManyApps, alreadyLending, invalidDuration
 
     var errorDescription: String? {
         switch self {
         case .notAuthorized: "Chưa có quyền Thời gian sử dụng. Hãy mở LimitApp và cấp quyền."
-        case .noAppSelected: "Hãy chọn ít nhất một app được phép dùng."
         case .tooManyApps: "Chỉ chọn được tối đa \(LendController.maxAllowedApps) app."
         case .alreadyLending: "Đang có phiên cho mượn. Chủ máy cần kết thúc phiên đó trước."
         case .invalidDuration: "Thời gian cho mượn không hợp lệ."
@@ -17,46 +16,39 @@ enum LendError: LocalizedError {
     }
 }
 
-/// Bắt đầu, khóa và kết thúc phiên cho mượn. Dùng được từ app lẫn extension.
+/// Bắt đầu, khóa, cho thêm giờ và kết thúc phiên cho mượn. Dùng được từ app lẫn extension.
 enum LendController {
     static let maxAllowedApps = 50
 
     private static let settings = ManagedSettingsStore(named: .init("lend"))
 
-    static func start(_ preset: LendPreset) throws {
+    static func start(_ profile: LendProfile) throws {
         // Phiên đã hết giờ cũng bị chặn: nếu không, người mượn có thể tự gia hạn qua Phím tắt.
         guard LendStore.session == nil else { throw LendError.alreadyLending }
         guard AuthorizationCenter.shared.authorizationStatus == .approved else { throw LendError.notAuthorized }
-        let apps = preset.selection.applicationTokens
-        guard !apps.isEmpty else { throw LendError.noAppSelected }
-        guard apps.count <= maxAllowedApps else { throw LendError.tooManyApps }
-        guard LendTiming.allowedMinutes.contains(preset.minutes) else { throw LendError.invalidDuration }
+        guard profile.selection.applicationTokens.count <= maxAllowedApps else { throw LendError.tooManyApps }
+        guard (1...LendTiming.maximumMinutes).contains(profile.minutes) else { throw LendError.invalidDuration }
 
-        let start = Date.now
-        let timing = LendTiming(start: start, minutes: preset.minutes)
-        let session = LendSession(id: UUID(), startDate: start, endDate: timing.sessionEnd)
-        LendStore.session = session
+        let now = Date.now
+        let session = LendSession(
+            id: UUID(), profile: profile, startDate: now,
+            endDate: now.addingTimeInterval(TimeInterval(profile.minutes * 60))
+        )
+        try activate(session, replacing: nil)
+        LendStore.lastProfileID = profile.id
+    }
 
-        do {
-            try DeviceActivityCenter().startMonitoring(
-                DeviceActivityName(session.activityName),
-                during: DeviceActivitySchedule(
-                    intervalStart: components(start),
-                    intervalEnd: components(timing.intervalEnd),
-                    repeats: false,
-                    warningTime: timing.warningMinutes.map { DateComponents(minute: $0) }
-                )
-            )
-        } catch {
-            LendStore.session = nil
-            throw error
-        }
-
-        settings.application.denyAppRemoval = true
-        settings.dateAndTime.requireAutomaticDateAndTime = true
-        settings.shield.applicationCategories = .all(except: apps)
-        // Không chặn web trong lúc mượn, để web nhúng trong app được phép vẫn chạy.
-        // Trình duyệt vẫn bị chặn như mọi app khác nếu không được chọn.
+    /// Phải xác thực chủ máy trước khi gọi.
+    static func extend(minutes: Int) throws {
+        guard let current = LendStore.session else { return }
+        var session = current
+        session.endDate = LendTiming.extendedEnd(
+            currentEnd: current.endDate, expired: current.phase() == .expired, now: .now, minutes: minutes
+        )
+        session.scheduleID = UUID()
+        session.markedExpired = false
+        session.extensionCount += 1
+        try activate(session, replacing: current)
     }
 
     /// Hết giờ: chặn luôn cả những app được phép.
@@ -82,10 +74,55 @@ enum LendController {
 
     /// Phải xác thực chủ máy trước khi gọi.
     static func end() {
+        if let session = LendStore.session {
+            let record = LendRecord(
+                id: session.id, name: session.profile.name, symbol: session.profile.symbol,
+                startDate: session.startDate, finishDate: min(.now, session.endDate),
+                ranOut: session.phase() == .expired, extensionCount: session.extensionCount
+            )
+            LendStore.history = [record] + LendStore.history
+        }
         // Xóa phiên trước: dừng theo dõi có thể kích hoạt intervalDidEnd trong extension.
         LendStore.session = nil
+        LendStore.moreTimeRequested = false
         DeviceActivityCenter().stopMonitoring()
         settings.clearAllSettings()
+    }
+
+    /// Lưu phiên trước rồi mới đăng ký lịch, để extension luôn thấy đúng phiên khi được gọi.
+    /// Nếu đăng ký thất bại, trạng thái cũ và các lớp chặn cũ vẫn nguyên vẹn.
+    private static func activate(_ session: LendSession, replacing old: LendSession?) throws {
+        let now = Date.now
+        let timing = LendTiming(now: now, end: session.endDate)
+        LendStore.session = session
+        do {
+            try DeviceActivityCenter().startMonitoring(
+                DeviceActivityName(session.activityName),
+                during: DeviceActivitySchedule(
+                    intervalStart: components(now),
+                    intervalEnd: components(timing.intervalEnd),
+                    repeats: false,
+                    warningTime: timing.warningSeconds.map { DateComponents(minute: $0 / 60, second: $0 % 60) }
+                )
+            )
+        } catch {
+            LendStore.session = old
+            throw error
+        }
+        if let old { DeviceActivityCenter().stopMonitoring([DeviceActivityName(old.activityName)]) }
+        LendStore.moreTimeRequested = false
+        applyLimits(session.profile)
+    }
+
+    private static func applyLimits(_ profile: LendProfile) {
+        settings.application.denyAppRemoval = true
+        settings.dateAndTime.requireAutomaticDateAndTime = true
+        settings.appStore.denyInAppPurchases = profile.blocksPurchases ? true : nil
+        settings.webContent.blockedByFilter = profile.filtersAdultWeb ? .auto() : nil
+        settings.shield.applicationCategories = .all(except: profile.selection.applicationTokens)
+        // Không chặn web trong lúc mượn, để web nhúng trong app được phép vẫn chạy.
+        // Trình duyệt vẫn bị chặn như mọi app khác nếu không được chọn.
+        settings.shield.webDomainCategories = nil
     }
 
     private static func components(_ date: Date) -> DateComponents {

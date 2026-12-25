@@ -65,6 +65,7 @@ struct HomeView: View {
             case .start: starting = model.profiles[0]
             case .edit: editing = model.profiles[1]
             case .history: isShowingHistory = true
+            case .help: isShowingHelp = true
             default: break
             }
         }

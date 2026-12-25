@@ -108,7 +108,7 @@ final class LendModel {
 /// Dữ liệu mẫu để chụp màn hình trên simulator, nơi không có quyền Thời gian sử dụng.
 /// Chỉ có trong bản Debug. Bật bằng biến môi trường LIMITAPP_DEMO.
 enum DemoScreen: String {
-    case permission, home, start, edit, active, expired, owner, history
+    case permission, home, start, edit, active, expired, owner, history, tampered, help
 
     static let current = ProcessInfo.processInfo.environment["LIMITAPP_DEMO"].flatMap(DemoScreen.init)
 }
@@ -130,6 +130,10 @@ extension LendModel {
         case .expired:
             session = LendSession(id: UUID(), profile: profiles[0], startDate: .now - 1800, endDate: .now)
             moreTimeRequested = true
+        case .tampered:
+            session = LendSession(
+                id: UUID(), profile: profiles[0], startDate: .now - 600, endDate: .now + 1200, limitsRemoved: true
+            )
         default: break
         }
     }

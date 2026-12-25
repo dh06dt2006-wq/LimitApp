@@ -23,6 +23,9 @@ Cần Mac có Xcode, iPhone thật chạy iOS 17 trở lên và tài khoản App
 3. `xcodegen generate && open LimitApp.xcodeproj`
 4. Chọn iPhone của bạn rồi Run.
 
+Tài khoản miễn phí ("Personal Team") sẽ báo lỗi không hỗ trợ Family Controls.
+
+Các bước phát hành nằm trong [docs/phat-hanh.md](docs/phat-hanh.md).
 Để đưa lên TestFlight hoặc App Store, phải xin Apple cấp quyền **Family Controls (Distribution)**
 cho 4 bundle ID: app, `.monitor`, `.shield` và `.shieldaction`.
 
@@ -70,4 +73,4 @@ Lịch của iOS tối thiểu 15 phút; phiên ngắn hơn dùng `warningTime`,
 - Chặn mua hàng và lọc web có hiệu lực.
 
 Xem giao diện với dữ liệu mẫu trên simulator (bản Debug): đặt biến môi trường `LIMITAPP_DEMO`
-thành `home`, `start`, `edit`, `active`, `expired`, `owner`, `history` hoặc `permission`.
+thành `home`, `start`, `edit`, `active`, `expired`, `owner`, `history`, `tampered`, `help` hoặc `permission`.

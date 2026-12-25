@@ -40,7 +40,7 @@ jobs:
           mkdir -p shots
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/LimitApp.app
-          for screen in permission home start edit active expired owner history; do
+          for screen in permission home start edit active expired owner history tampered help; do
             SIMCTL_CHILD_LIMITAPP_DEMO=$screen xcrun simctl launch --terminate-running-process "$DEVICE" com.example.limitapp
             sleep 6
             xcrun simctl io "$DEVICE" screenshot "shots/$screen.png"

@@ -10,7 +10,7 @@ settings:
     DEVELOPMENT_TEAM: ""
     APP_GROUP_ID: group.$(BASE_BUNDLE_ID)
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
@@ -23,7 +23,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID)
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Generated/App-Info.plist
       properties:
@@ -34,6 +34,8 @@ targets:
         AppGroupID: $(APP_GROUP_ID)
         NSFaceIDUsageDescription: Xác nhận chính chủ để kết thúc phiên cho mượn.
         NSSupportsLiveActivities: true
+        # App không dùng mã hóa riêng, nên không phải khai báo xuất khẩu mỗi lần tải lên.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     entitlements: &entitlements

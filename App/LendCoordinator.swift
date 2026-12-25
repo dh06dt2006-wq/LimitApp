@@ -14,6 +14,8 @@ enum StartError: LocalizedError {
 }
 
 /// Đường đi chung cho giao diện và Phím tắt: đổi phiên, rồi cập nhật nhắc giờ và đếm ngược.
+/// Chạy trên main actor để hai lệnh bắt đầu gần nhau (chạm đúp, phím tắt) không cùng lọt qua.
+@MainActor
 enum LendCoordinator {
     private static let reminderID = "lend.ending"
 

@@ -10,11 +10,24 @@ struct LendSession: Codable {
     var scheduleID = UUID()
     var markedExpired = false
     var extensionCount = 0
+    /// Quyền Thời gian sử dụng bị tắt giữa phiên, nên các lớp khóa đã mất hiệu lực.
+    var limitsRemoved = false
 
     var activityName: String { "lend.\(scheduleID.uuidString)" }
 
     func phase(at now: Date = .now) -> LendPhase {
         LendPhase(now: now, end: endDate, markedExpired: markedExpired)
+    }
+
+    /// Có dữ liệu phiên nhưng không đọc được (ví dụ sau khi cập nhật app) thì coi như đã hết giờ.
+    /// Nếu trả về nil, app sẽ hiện trang chính và người mượn thoát được phiên mà không cần Face ID.
+    static func decode(_ data: Data?) -> LendSession? {
+        guard let data else { return nil }
+        if let session = try? JSONDecoder().decode(LendSession.self, from: data) { return session }
+        return LendSession(
+            id: UUID(), profile: LendProfile(name: "Phiên trước"),
+            startDate: .now, endDate: .now, markedExpired: true
+        )
     }
 }
 
@@ -26,6 +39,7 @@ struct LendRecord: Codable, Identifiable {
     let finishDate: Date
     let ranOut: Bool
     let extensionCount: Int
+    let limitsRemoved: Bool
 }
 
 /// Dữ liệu dùng chung giữa app và các extension qua App Group.
@@ -40,7 +54,7 @@ enum LendStore {
     }()
 
     static var session: LendSession? {
-        get { read("session") }
+        get { LendSession.decode(defaults.data(forKey: "session")) }
         set { write(newValue, "session") }
     }
 

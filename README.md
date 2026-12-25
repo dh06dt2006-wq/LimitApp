@@ -34,6 +34,17 @@ cho 4 bundle ID: app, `.monitor`, `.shield` và `.shieldaction`.
   (như Tin nhắn) chỉ bị khóa sau khi bạn bỏ chúng khỏi danh sách đó.
 - Muốn giữ cứng trên một app, dùng thêm **Truy cập được hướng dẫn** (Guided Access) của iOS.
 
+## Bảo mật
+
+App không kết nối mạng, không có tài khoản hay SDK bên ngoài. Dữ liệu chỉ nằm trong App Group trên máy.
+
+Đã chặn: người mượn tự gia hạn hoặc kết thúc, xóa app, chỉnh giờ, đổi mật mã, đổi tài khoản Apple,
+đổi SIM, cài app mới, dùng Siri đọc dữ liệu, dùng Siri trên máy đang khóa để kích hoạt phiên.
+
+**Rủi ro còn lại:** Cài đặt không khóa được, nên người mượn có thể vào đó tắt quyền Thời gian sử dụng
+của LimitApp. iOS không cho app ngăn việc này. LimitApp cảnh báo khi được mở lại và ghi vào lịch sử.
+Với người không tin tưởng, hãy dùng Truy cập được hướng dẫn.
+
 ## Cấu trúc
 
 - `App/`: giao diện, xác thực chủ máy, phím tắt "Cho mượn máy".
@@ -53,6 +64,9 @@ Lịch của iOS tối thiểu 15 phút; phiên ngắn hơn dùng `warningTime`,
 - Khi hết giờ: chạy lại phím tắt không gia hạn được.
 - Cho thêm giờ khi đang chạy và khi đã hết giờ; lịch cũ không được khóa sớm phiên mới.
 - "Xin thêm giờ" có gửi thông báo; đếm ngược hiện cả khi bắt đầu bằng phím tắt.
+- Trong phiên, vào Cài đặt tắt quyền của LimitApp: iOS có hỏi Face ID không, và LimitApp có cảnh báo không.
+- Trong phiên, không đổi được mật mã, tài khoản Apple, SIM; Siri không trả lời. Kết thúc thì trở lại bình thường.
+- App đa nhiệm và thông báo có lộ nội dung của app bị khóa không.
 - Chặn mua hàng và lọc web có hiệu lực.
 
 Xem giao diện với dữ liệu mẫu trên simulator (bản Debug): đặt biến môi trường `LIMITAPP_DEMO`

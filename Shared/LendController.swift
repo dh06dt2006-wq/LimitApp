@@ -4,7 +4,7 @@ import Foundation
 import ManagedSettings
 
 enum LendError: LocalizedError {
-    case notAuthorized, noAppSelected, tooManyApps, alreadyLending, invalidDuration
+    case notAuthorized, noAppSelected, tooManyApps, alreadyLending, invalidDuration, storageFailed
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +13,7 @@ enum LendError: LocalizedError {
         case .tooManyApps: "Chỉ chọn được tối đa \(LendController.maxAllowedApps) app."
         case .alreadyLending: "Đang có phiên cho mượn. Chủ máy cần kết thúc phiên đó trước."
         case .invalidDuration: "Thời gian cho mượn không hợp lệ."
+        case .storageFailed: "Không lưu được phiên cho mượn. Hãy mở lại LimitApp và thử lại."
         }
     }
 }
@@ -74,13 +75,22 @@ enum LendController {
         expire()
     }
 
+    /// Người mượn có thể tắt quyền trong Cài đặt, app không ngăn được nhưng phải báo cho chủ máy.
+    static func recordRevokedAccess() {
+        guard AuthorizationCenter.shared.authorizationStatus == .denied,
+              var session = LendStore.session, !session.limitsRemoved else { return }
+        session.limitsRemoved = true
+        LendStore.session = session
+    }
+
     /// Phải xác thực chủ máy trước khi gọi.
     static func end() {
         if let session = LendStore.session {
             let record = LendRecord(
                 id: session.id, name: session.profile.name, symbol: session.profile.symbol,
                 startDate: session.startDate, finishDate: min(.now, session.endDate),
-                ranOut: session.phase() == .expired, extensionCount: session.extensionCount
+                ranOut: session.phase() == .expired, extensionCount: session.extensionCount,
+                limitsRemoved: session.limitsRemoved
             )
             LendStore.history = [record] + LendStore.history
         }
@@ -97,6 +107,11 @@ enum LendController {
         let now = Date.now
         let timing = LendTiming(now: now, end: session.endDate)
         LendStore.session = session
+        // Không khóa máy khi phiên chưa thật sự được lưu: extension sẽ không biết lúc nào hết giờ.
+        guard LendStore.session?.scheduleID == session.scheduleID else {
+            LendStore.session = old
+            throw LendError.storageFailed
+        }
         do {
             try DeviceActivityCenter().startMonitoring(
                 DeviceActivityName(session.activityName),
@@ -118,6 +133,14 @@ enum LendController {
 
     private static func applyLimits(_ profile: LendProfile) {
         settings.application.denyAppRemoval = true
+        settings.application.denyAppInstallation = true
+        // Cài đặt không khóa được, nên chặn những thay đổi có thể khiến chủ máy mất máy hoặc mất tài khoản.
+        settings.passcode.lockPasscode = true
+        settings.account.lockAccounts = true
+        settings.cellular.lockCellularPlan = true
+        settings.cellular.lockESIM = true
+        // Siri đọc được tin nhắn, lịch và danh bạ mà không cần mở app.
+        settings.siri.denySiri = true
         settings.dateAndTime.requireAutomaticDateAndTime = true
         settings.appStore.denyInAppPurchases = profile.blocksPurchases ? true : nil
         settings.webContent.blockedByFilter = profile.filtersAdultWeb ? .auto() : nil

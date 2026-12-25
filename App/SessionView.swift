@@ -14,6 +14,15 @@ struct SessionView: View {
                 Label(session.profile.name, systemImage: session.profile.symbol)
                     .font(.headline)
                     .foregroundStyle(.secondary)
+                if session.limitsRemoved {
+                    Label(
+                        "Quyền Thời gian sử dụng đã bị tắt trong lúc mượn. Các app không còn bị khóa.",
+                        systemImage: "exclamationmark.shield.fill"
+                    )
+                    .foregroundStyle(.red)
+                    .padding()
+                    .background(.red.opacity(0.1), in: .rect(cornerRadius: 16))
+                }
                 if expired { expiredContent } else { activeContent }
             }
             .frame(maxWidth: .infinity)
@@ -111,5 +120,10 @@ private struct OwnerSheet: View {
         .padding(24)
         .presentationDetents([.height(250), .medium])
         .presentationDragIndicator(.visible)
+        .task {
+            // Chủ máy có thể đưa máy đi mà quên đóng bảng này.
+            try? await Task.sleep(for: LendModel.ownerUnlockDuration)
+            if !Task.isCancelled { model.isOwnerUnlocked = false }
+        }
     }
 }

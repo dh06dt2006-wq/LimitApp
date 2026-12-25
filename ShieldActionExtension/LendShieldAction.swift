@@ -20,6 +20,7 @@ class LendShieldAction: ShieldActionDelegate {
     ) { respond(to: action, completionHandler) }
 
     private func respond(to action: ShieldAction, _ completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        LendController.expireIfOverdue()
         guard action == .secondaryButtonPressed else { return completionHandler(.close) }
         LendStore.moreTimeRequested = true
 

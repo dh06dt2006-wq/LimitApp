@@ -34,6 +34,8 @@ struct LendProfileQuery: EntityQuery {
 struct StartLendingIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Cho mượn máy"
     static let description = IntentDescription("Bắt đầu cho mượn. Nếu không chọn kịch bản, dùng kịch bản gần nhất.")
+    /// Không cho người lạ dùng Siri trên máy đang khóa để kích hoạt phiên.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Kịch bản")
     var profile: LendProfileEntity?

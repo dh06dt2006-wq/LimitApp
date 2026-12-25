@@ -130,7 +130,7 @@ targets:
     type: bundle.unit-test
     platform: iOS
     # Chỉ test logic thuần, không cần host app hay entitlement.
-    sources: [Tests, Shared/LendTiming.swift]
+    sources: [Tests, Shared/LendTiming.swift, Shared/LendProfile.swift, Shared/LendStore.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).tests

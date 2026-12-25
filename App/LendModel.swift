@@ -10,6 +10,8 @@ final class LendModel {
     private(set) var session: LendSession?
     private(set) var moreTimeRequested = false
     private(set) var isAuthorized = false
+    /// Bảng chủ máy tự đóng sau khoảng này nếu không chọn gì.
+    static let ownerUnlockDuration = Duration.seconds(30)
     /// Chủ máy vừa xác thực, đang được phép cho thêm giờ hoặc kết thúc.
     var isOwnerUnlocked = false
     var errorMessage: String?
@@ -30,6 +32,7 @@ final class LendModel {
         if DemoScreen.current != nil { return }
         #endif
         LendController.expireIfOverdue()
+        LendController.recordRevokedAccess()
         session = LendStore.session
         profiles = LendStore.profiles
         history = LendStore.history
@@ -116,9 +119,9 @@ extension LendModel {
         profiles = Array(LendProfile.templates.prefix(3))
         history = [
             LendRecord(id: UUID(), name: "Cho con xem", symbol: "figure.and.child.holdinghands",
-                       startDate: .now - 9000, finishDate: .now - 6300, ranOut: true, extensionCount: 1),
+                       startDate: .now - 9000, finishDate: .now - 6300, ranOut: true, extensionCount: 1, limitsRemoved: false),
             LendRecord(id: UUID(), name: "Gọi nhờ", symbol: "phone.fill",
-                       startDate: .now - 90000, finishDate: .now - 89820, ranOut: false, extensionCount: 0),
+                       startDate: .now - 90000, finishDate: .now - 89820, ranOut: false, extensionCount: 0, limitsRemoved: false),
         ]
         switch screen {
         case .active, .owner:

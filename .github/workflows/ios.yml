@@ -17,6 +17,17 @@ jobs:
           set -o pipefail
           xcodebuild build -project LimitApp.xcodeproj -scheme LimitApp \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+      - name: Kiểm tra bản Release
+        run: |
+          set -o pipefail
+          xcodebuild build -project LimitApp.xcodeproj -scheme LimitApp -configuration Release \
+            -derivedDataPath build-release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tail -3
+          app=build-release/Build/Products/Release-iphoneos/LimitApp.app
+          # Chế độ dữ liệu mẫu bỏ qua xác thực, không được lọt vào bản phát hành.
+          grep -q ownerUnlock "$app/LimitApp" || grep -q LendModel "$app/LimitApp"
+          if grep -rq LIMITAPP_DEMO "$app"; then echo "::error::Demo mode có trong bản Release"; exit 1; fi
+          test -f "$app/PrivacyInfo.xcprivacy"
+          if /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$app/Info.plist" 2>/dev/null; then exit 1; fi
       - name: Test
         run: |
           set -o pipefail

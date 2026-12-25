@@ -6,6 +6,8 @@ struct HelpView: View {
     var body: some View {
         NavigationStack {
             Form {
+                tip("Trước khi đưa máy cho người lạ", "exclamationmark.shield.fill",
+                    "Người mượn vẫn mở được Cài đặt và có thể tắt quyền của LimitApp ở đó; app chỉ báo lại được cho bạn. Hãy bật Truy cập được hướng dẫn để họ không rời khỏi app đang dùng. Bạn cũng nên đóng các app riêng tư trong màn hình đa nhiệm và ẩn nội dung xem trước của thông báo.")
                 tip("Bắt đầu khi đang ở app khác", "hand.tap.fill",
                     "Vào Cài đặt > Trợ năng > Cảm ứng > Chạm mặt sau, hoặc Cài đặt > Nút tác vụ, rồi chọn phím tắt “Cho mượn máy”. Trong app Phím tắt, bạn có thể tạo riêng phím tắt cho từng kịch bản.")
                 tip("Khóa thêm Tin nhắn và app hệ thống", "message.fill",

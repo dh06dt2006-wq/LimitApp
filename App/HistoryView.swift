@@ -38,6 +38,7 @@ struct HistoryView: View {
         let minutes = max(1, Int((record.finishDate.timeIntervalSince(record.startDate) / 60).rounded()))
         var parts = ["\(minutes) phút", record.ranOut ? "Hết giờ" : "Trả sớm"]
         if record.extensionCount > 0 { parts.append("Thêm giờ \(record.extensionCount) lần") }
+        if record.limitsRemoved { parts.append("⚠️ Quyền khóa bị tắt") }
         return parts.joined(separator: " · ")
     }
 }

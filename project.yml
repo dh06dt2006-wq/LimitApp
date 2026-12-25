@@ -3,6 +3,7 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 settings:
   base:
     # Đổi 2 dòng này thành của bạn.
@@ -30,9 +31,10 @@ targets:
         CFBundleDisplayName: LimitApp
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: vi
+        # Máy dùng ngôn ngữ khác tiếng Việt sẽ hiện tiếng Anh.
+        CFBundleDevelopmentRegion: en
         AppGroupID: $(APP_GROUP_ID)
-        NSFaceIDUsageDescription: Xác nhận chính chủ để kết thúc phiên cho mượn.
+        NSFaceIDUsageDescription: Confirm you are the owner to extend or end a lending session.
         NSSupportsLiveActivities: true
         # App không dùng mã hóa riêng, nên không phải khai báo xuất khẩu mỗi lần tải lên.
         ITSAppUsesNonExemptEncryption: false
@@ -62,6 +64,7 @@ targets:
         CFBundleDisplayName: LimitApp Monitor
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
         AppGroupID: $(APP_GROUP_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
@@ -83,6 +86,7 @@ targets:
         CFBundleDisplayName: LimitApp Shield
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
         AppGroupID: $(APP_GROUP_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
@@ -104,6 +108,7 @@ targets:
         CFBundleDisplayName: LimitApp Shield Action
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
         AppGroupID: $(APP_GROUP_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
@@ -115,7 +120,7 @@ targets:
   LimitAppWidget:
     type: app-extension
     platform: iOS
-    sources: [WidgetExtension, App/LendActivityAttributes.swift]
+    sources: [WidgetExtension, App/LendActivityAttributes.swift, Shared/Localization]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_ID).widget
@@ -125,6 +130,7 @@ targets:
         CFBundleDisplayName: LimitApp
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 

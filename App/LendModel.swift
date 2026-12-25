@@ -45,7 +45,7 @@ final class LendModel {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         } catch {
-            errorMessage = "Không cấp được quyền: \(error.localizedDescription)"
+            errorMessage = String(localized: "Không cấp được quyền: \(error.localizedDescription)")
         }
         refresh()
     }
@@ -78,7 +78,7 @@ final class LendModel {
     }
 
     func unlockOwner() async {
-        isOwnerUnlocked = await OwnerAuth.confirm("Xác nhận chủ máy")
+        isOwnerUnlocked = await OwnerAuth.confirm(String(localized: "Xác nhận chủ máy"))
     }
 
     func extend(minutes: Int) async {
@@ -118,9 +118,9 @@ extension LendModel {
         isAuthorized = screen != .permission
         profiles = Array(LendProfile.templates.prefix(3))
         history = [
-            LendRecord(id: UUID(), name: "Cho con xem", symbol: "figure.and.child.holdinghands",
+            LendRecord(id: UUID(), name: String(localized: "Cho con xem"), symbol: "figure.and.child.holdinghands",
                        startDate: .now - 9000, finishDate: .now - 6300, ranOut: true, extensionCount: 1, limitsRemoved: false),
-            LendRecord(id: UUID(), name: "Gọi nhờ", symbol: "phone.fill",
+            LendRecord(id: UUID(), name: String(localized: "Gọi nhờ"), symbol: "phone.fill",
                        startDate: .now - 90000, finishDate: .now - 89820, ranOut: false, extensionCount: 0, limitsRemoved: false),
         ]
         switch screen {

@@ -7,8 +7,8 @@ enum StartError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noPasscode: "Hãy đặt mật mã cho iPhone trước. LimitApp cần mật mã hoặc Face ID để xác nhận chủ máy."
-        case .noProfile: "Chưa có kịch bản nào. Hãy mở LimitApp và tạo một kịch bản."
+        case .noPasscode: String(localized: "Hãy đặt mật mã cho iPhone trước. LimitApp cần mật mã hoặc Face ID để xác nhận chủ máy.")
+        case .noProfile: String(localized: "Chưa có kịch bản nào. Hãy mở LimitApp và tạo một kịch bản.")
         }
     }
 }
@@ -48,8 +48,8 @@ enum LendCoordinator {
         let delay = session.endDate.timeIntervalSinceNow - 60
         guard delay > 0 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Còn 1 phút"
-        content.body = "Sắp hết giờ mượn máy, các app sẽ bị khóa."
+        content.title = String(localized: "Còn 1 phút")
+        content.body = String(localized: "Sắp hết giờ mượn máy, các app sẽ bị khóa.")
         content.sound = .default
         center.add(UNNotificationRequest(
             identifier: reminderID, content: content,

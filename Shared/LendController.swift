@@ -8,12 +8,12 @@ enum LendError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: "Chưa có quyền Thời gian sử dụng. Hãy mở LimitApp và cấp quyền."
-        case .noAppSelected: "Kịch bản này chưa chọn app. Hãy mở LimitApp và chọn app được dùng."
-        case .tooManyApps: "Chỉ chọn được tối đa \(LendController.maxAllowedApps) app."
-        case .alreadyLending: "Đang có phiên cho mượn. Chủ máy cần kết thúc phiên đó trước."
-        case .invalidDuration: "Thời gian cho mượn không hợp lệ."
-        case .storageFailed: "Không lưu được phiên cho mượn. Hãy mở lại LimitApp và thử lại."
+        case .notAuthorized: String(localized: "Chưa có quyền Thời gian sử dụng. Hãy mở LimitApp và cấp quyền.")
+        case .noAppSelected: String(localized: "Kịch bản này chưa chọn app. Hãy mở LimitApp và chọn app được dùng.")
+        case .tooManyApps: String(localized: "Chỉ chọn được tối đa \(LendController.maxAllowedApps) app.")
+        case .alreadyLending: String(localized: "Đang có phiên cho mượn. Chủ máy cần kết thúc phiên đó trước.")
+        case .invalidDuration: String(localized: "Thời gian cho mượn không hợp lệ.")
+        case .storageFailed: String(localized: "Không lưu được phiên cho mượn. Hãy mở lại LimitApp và thử lại.")
         }
     }
 }

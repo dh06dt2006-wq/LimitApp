@@ -25,8 +25,8 @@ class LendShieldAction: ShieldActionDelegate {
         LendStore.moreTimeRequested = true
 
         let content = UNMutableNotificationContent()
-        content.title = "Xin thêm giờ mượn máy"
-        content.body = "Chủ máy chạm vào đây để cho thêm giờ hoặc kết thúc."
+        content.title = String(localized: "Xin thêm giờ mượn máy")
+        content.body = String(localized: "Chủ máy chạm vào đây để cho thêm giờ hoặc kết thúc.")
         content.sound = .default
         let request = UNNotificationRequest(identifier: "lend.request", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { _ in

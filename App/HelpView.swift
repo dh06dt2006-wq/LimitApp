@@ -25,7 +25,7 @@ struct HelpView: View {
         }
     }
 
-    private func tip(_ title: String, _ symbol: String, _ detail: String) -> some View {
+    private func tip(_ title: LocalizedStringKey, _ symbol: String, _ detail: LocalizedStringKey) -> some View {
         Section {
             Label(title, systemImage: symbol).font(.headline)
             Text(detail)

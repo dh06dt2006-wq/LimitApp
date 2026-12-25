@@ -59,7 +59,7 @@ private struct PermissionView: View {
         }
     }
 
-    private func step(_ symbol: String, _ title: String, _ detail: String) -> some View {
+    private func step(_ symbol: String, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: symbol).font(.title2).foregroundStyle(.tint).frame(width: 36)
             VStack(alignment: .leading, spacing: 4) {

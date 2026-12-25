@@ -25,7 +25,7 @@ struct LendSession: Codable {
         guard let data else { return nil }
         if let session = try? JSONDecoder().decode(LendSession.self, from: data) { return session }
         return LendSession(
-            id: UUID(), profile: LendProfile(name: "Phiên trước"),
+            id: UUID(), profile: LendProfile(name: String(localized: "Phiên trước")),
             startDate: .now, endDate: .now, markedExpired: true
         )
     }

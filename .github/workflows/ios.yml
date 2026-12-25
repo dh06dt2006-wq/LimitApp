@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/check_strings.py
       - run: brew install xcodegen
       - run: xcodegen generate
       - name: Build app và extension
@@ -40,11 +41,14 @@ jobs:
           mkdir -p shots
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/LimitApp.app
-          for screen in permission home start edit active expired owner history tampered help; do
-            SIMCTL_CHILD_LIMITAPP_DEMO=$screen xcrun simctl launch --terminate-running-process "$DEVICE" com.example.limitapp
-            sleep 6
-            xcrun simctl io "$DEVICE" screenshot "shots/$screen.png"
-            sips -Z 1100 "shots/$screen.png" > /dev/null
+          for lang in vi en; do
+            for screen in permission home start edit active expired owner history tampered help; do
+              SIMCTL_CHILD_LIMITAPP_DEMO=$screen xcrun simctl launch --terminate-running-process "$DEVICE" \
+                com.example.limitapp -AppleLanguages "($lang)" -AppleLocale "$lang"
+              sleep 5
+              xcrun simctl io "$DEVICE" screenshot "shots/$lang-$screen.png"
+              sips -Z 1100 "shots/$lang-$screen.png" > /dev/null
+            done
           done
       - uses: actions/upload-artifact@v4
         with:

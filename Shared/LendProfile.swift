@@ -21,22 +21,22 @@ struct LendProfile: Codable, Identifiable, Equatable {
 
     var summary: String {
         let count = selection.applicationTokens.count
-        let apps = isCallOnly ? "Chỉ gọi điện" : needsApps ? "Chưa chọn app" : "\(count) app"
-        return "\(minutes) phút · \(apps)"
+        let apps = isCallOnly ? String(localized: "Chỉ gọi điện") : needsApps ? String(localized: "Chưa chọn app") : String(localized: "\(count) app")
+        return String(localized: "\(minutes) phút · \(apps)")
     }
 
     /// Có sẵn để dùng được ngay lần đầu mà không phải thiết lập. ID cố định vì được đọc từ nhiều tiến trình.
     static let callOnly = LendProfile(
         id: UUID(uuidString: "5B0C8B1E-6A0F-4C57-9B1B-0F2B6E1D7A01")!,
-        name: "Gọi nhờ", symbol: "phone.fill", minutes: 5
+        name: String(localized: "Gọi nhờ"), symbol: "phone.fill", minutes: 5
     )
 
     static var templates: [LendProfile] {
         [
             callOnly, // Để lấy lại được nếu lỡ xóa.
-            LendProfile(name: "Cho con xem", symbol: "figure.and.child.holdinghands", minutes: 30, filtersAdultWeb: true),
-            LendProfile(name: "Bạn mượn", symbol: "person.2.fill", minutes: 15),
-            LendProfile(name: "Chơi game", symbol: "gamecontroller.fill", minutes: 20),
+            LendProfile(name: String(localized: "Cho con xem"), symbol: "figure.and.child.holdinghands", minutes: 30, filtersAdultWeb: true),
+            LendProfile(name: String(localized: "Bạn mượn"), symbol: "person.2.fill", minutes: 15),
+            LendProfile(name: String(localized: "Chơi game"), symbol: "gamecontroller.fill", minutes: 20),
         ]
     }
 }

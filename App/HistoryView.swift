@@ -36,9 +36,9 @@ struct HistoryView: View {
 
     private func detail(_ record: LendRecord) -> String {
         let minutes = max(1, Int((record.finishDate.timeIntervalSince(record.startDate) / 60).rounded()))
-        var parts = ["\(minutes) phút", record.ranOut ? "Hết giờ" : "Trả sớm"]
-        if record.extensionCount > 0 { parts.append("Thêm giờ \(record.extensionCount) lần") }
-        if record.limitsRemoved { parts.append("⚠️ Quyền khóa bị tắt") }
+        var parts = [String(localized: "\(minutes) phút"), record.ranOut ? String(localized: "Hết giờ") : String(localized: "Trả sớm")]
+        if record.extensionCount > 0 { parts.append(String(localized: "Thêm giờ \(record.extensionCount) lần")) }
+        if record.limitsRemoved { parts.append(String(localized: "⚠️ Quyền khóa bị tắt")) }
         return parts.joined(separator: " · ")
     }
 }

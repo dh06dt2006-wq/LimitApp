@@ -37,6 +37,12 @@ cho 4 bundle ID: app, `.monitor`, `.shield` và `.shieldaction`.
   (như Tin nhắn) chỉ bị khóa sau khi bạn bỏ chúng khỏi danh sách đó.
 - Muốn giữ cứng trên một app, dùng thêm **Truy cập được hướng dẫn** (Guided Access) của iOS.
 
+## Ngôn ngữ
+
+App có tiếng Việt và tiếng Anh, theo ngôn ngữ của iPhone. Ngôn ngữ khác sẽ hiện tiếng Anh.
+Chuỗi gốc trong code là tiếng Việt, bản dịch nằm trong `Shared/Localization` và `App/Localization`.
+Sau khi thêm hoặc sửa chuỗi, chạy `python3 scripts/check_strings.py` để tìm chỗ thiếu bản dịch.
+
 ## Bảo mật
 
 App không kết nối mạng, không có tài khoản hay SDK bên ngoài. Dữ liệu chỉ nằm trong App Group trên máy.

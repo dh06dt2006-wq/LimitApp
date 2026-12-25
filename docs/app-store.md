@@ -27,17 +27,38 @@ Có người mượn điện thoại? Chọn app họ được dùng, đặt th�
 Lưu ý: iOS không cho phép khóa Điện thoại và Cài đặt. Một số app hệ thống chỉ khóa được sau khi bạn bỏ chúng khỏi
 danh sách "Luôn được phép" trong Thời gian sử dụng.
 
+## Bản tiếng Anh (English)
+
+| Mục | Nội dung |
+|---|---|
+| Name | LimitApp: Lend Your Phone |
+| Subtitle | Lock apps before you share |
+| Keywords | lend,lock apps,guest mode,time limit,kids,privacy,timer,screen time,share phone |
+
+Someone wants to borrow your iPhone? Choose the apps they can use, set a time, and hand it over.
+
+- Ready-made profiles: a quick call, your child, a friend, playing games.
+- Allow one app or several. All other apps are locked.
+- When time is up, the allowed apps lock too. Unlock with your Face ID or passcode.
+- Add 5, 15 or 30 minutes when needed. The borrower can ask for more time.
+- Countdown on the Lock Screen and in the Dynamic Island.
+- Start quickly with Shortcuts, Siri or the Action button.
+- No account, no ads, no data collection.
+
+Note: iOS does not allow locking Phone and Settings. Some system apps can be locked only after you remove them from
+Always Allowed in Screen Time.
+
 ## Ghi chú cho người duyệt (App Review)
 
 > LimitApp helps an iPhone owner lend their phone. It uses Family Controls with individual authorization on the
-> owner's own device. No account is needed. The app UI is in Vietnamese.
+> owner's own device. No account is needed. The app UI is in English and Vietnamese.
 >
 > To test (the device must have a passcode):
-> 1. Tap "Cấp quyền để bắt đầu" and allow Screen Time access and notifications.
-> 2. Swipe left on "Gọi nhờ", tap "Sửa", tap "Chọn app được dùng", pick one app, then tap "Lưu".
+> 1. Tap "Allow access to start" and allow Screen Time access and notifications.
+> 2. Swipe left on "Quick call", tap "Edit", tap "Choose allowed apps", pick one app, then tap "Save".
 > 3. Tap the play button. Every other app is now shielded.
-> 4. After 5 minutes the allowed app is shielded too. Tap "Xin thêm giờ" on the shield to request more time.
-> 5. In LimitApp, tap "Tôi là chủ máy", authenticate, then add time or tap "Kết thúc và mở khóa máy" to remove all limits.
+> 4. After 5 minutes the allowed app is shielded too. Tap "Ask for more time" on the shield to request more time.
+> 5. In LimitApp, tap "I’m the owner", authenticate, then add time or tap "End and unlock" to remove all limits.
 >
 > The app makes no network connections and collects no data.
 

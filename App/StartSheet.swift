@@ -72,6 +72,9 @@ struct AllowedApps: View {
     let profile: LendProfile
 
     var body: some View {
+        #if FREE_PREVIEW
+        FreePreviewNotice()
+        #else
         if profile.isCallOnly {
             Label("Chỉ gọi điện, mọi app khác bị khóa", systemImage: "phone.fill")
         } else if profile.needsApps {
@@ -79,5 +82,16 @@ struct AllowedApps: View {
         } else {
             ForEach(Array(profile.selection.applicationTokens), id: \.self) { Label($0) }
         }
+        #endif
     }
 }
+
+#if FREE_PREVIEW
+/// Bản thử không khóa app, phải nói rõ để không ai đưa máy đi vì tưởng đã khóa.
+struct FreePreviewNotice: View {
+    var body: some View {
+        Label("Bản thử miễn phí: không khóa app nào", systemImage: "exclamationmark.triangle.fill")
+            .foregroundStyle(.orange)
+    }
+}
+#endif

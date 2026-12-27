@@ -37,7 +37,9 @@ struct ProfileEditor: View {
 
                 Section {
                     AllowedApps(profile: profile)
+                    #if !FREE_PREVIEW
                     Button(profile.selection.applicationTokens.isEmpty ? "Chọn app được dùng" : "Thay đổi app") { isPickingApps = true }
+                    #endif
                 } header: {
                     Text("Được dùng")
                 } footer: {

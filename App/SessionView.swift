@@ -71,9 +71,11 @@ struct SessionView: View {
         }
         // Khi khóa đã mất hiệu lực, không được nói là các app đang bị khóa.
         if !session.limitsRemoved {
+            #if !FREE_PREVIEW
             Text("Đưa máy được rồi. Về màn hình chính để mở app được phép.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+            #endif
             VStack(alignment: .leading, spacing: 12) {
                 Text("Được dùng").font(.headline)
                 AllowedApps(profile: session.profile)
@@ -85,6 +87,9 @@ struct SessionView: View {
     }
 
     @ViewBuilder private var expiredContent: some View {
+        #if FREE_PREVIEW
+        FreePreviewNotice()
+        #endif
         Image(systemName: "hourglass.bottomhalf.filled")
             .font(.system(size: 80))
             .foregroundStyle(.tint)

@@ -17,12 +17,22 @@ struct LendProfile: Codable, Identifiable, Equatable {
     var isCallOnly: Bool { id == Self.callOnly.id && selection.applicationTokens.isEmpty }
 
     /// Quên chọn app: phải chọn xong mới bắt đầu được.
-    var needsApps: Bool { selection.applicationTokens.isEmpty && !isCallOnly }
+    var needsApps: Bool {
+        #if FREE_PREVIEW
+        return false // Bản thử không chọn được app.
+        #else
+        return selection.applicationTokens.isEmpty && !isCallOnly
+        #endif
+    }
 
     var summary: String {
+        #if FREE_PREVIEW
+        return String(localized: "\(minutes) phút")
+        #else
         let count = selection.applicationTokens.count
         let apps = isCallOnly ? String(localized: "Chỉ gọi điện") : needsApps ? String(localized: "Chưa chọn app") : String(localized: "\(count) app")
         return String(localized: "\(minutes) phút · \(apps)")
+        #endif
     }
 
     /// Có sẵn để dùng được ngay lần đầu mà không phải thiết lập. ID cố định vì được đọc từ nhiều tiến trình.

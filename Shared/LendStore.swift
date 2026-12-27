@@ -47,10 +47,14 @@ enum LendStore {
     private static let maxRecords = 100
 
     private static let defaults: UserDefaults = {
+        #if FREE_PREVIEW
+        return .standard // Bản thử không có extension nào cần đọc chung.
+        #else
         guard let group = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String,
               let defaults = UserDefaults(suiteName: group)
         else { fatalError("Thiếu hoặc sai AppGroupID trong Info.plist") }
         return defaults
+        #endif
     }()
 
     static var session: LendSession? {

@@ -37,6 +37,17 @@ cho 4 bundle ID: app, `.monitor`, `.shield` và `.shieldaction`.
   (như Tin nhắn) chỉ bị khóa sau khi bạn bỏ chúng khỏi danh sách đó.
 - Muốn giữ cứng trên một app, dùng thêm **Truy cập được hướng dẫn** (Guided Access) của iOS.
 
+## Bản thử miễn phí
+
+Tài khoản Apple miễn phí không dùng được Family Controls, nhưng cài được bản thử lên iPhone để xem cách app hoạt động:
+kịch bản, đếm ngược, Face ID, cho thêm giờ, lịch sử. **Bản này không khóa app nào.**
+
+1. `brew install xcodegen && xcodegen generate --spec project-free.yml && open LimitAppFree.xcodeproj`
+2. Trong Signing & Capabilities, chọn Team "Personal Team" cho **cả hai** target `LimitAppFree` và `LimitAppFreeWidget`.
+3. Chọn iPhone rồi Run. Nếu iPhone báo chưa tin cậy: Cài đặt > Cài đặt chung > VPN & Quản lý thiết bị > Tin cậy.
+
+App hết hạn sau 7 ngày, bấm Run lại để dùng tiếp.
+
 ## Ngôn ngữ
 
 App có tiếng Việt và tiếng Anh, theo ngôn ngữ của iPhone. Ngôn ngữ khác sẽ hiện tiếng Anh.

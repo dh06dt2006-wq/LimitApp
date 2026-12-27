@@ -37,7 +37,7 @@ final class LendModel {
         profiles = LendStore.profiles
         history = LendStore.history
         moreTimeRequested = LendStore.moreTimeRequested
-        isAuthorized = AuthorizationCenter.shared.authorizationStatus == .approved
+        isAuthorized = LendController.isAuthorized
     }
 
     func requestAuthorization() async {
@@ -74,6 +74,10 @@ final class LendModel {
     // MARK: Phiên cho mượn
 
     func start(_ profile: LendProfile) async {
+        #if FREE_PREVIEW
+        // Bản thử bỏ qua màn hình xin quyền, nên hỏi quyền thông báo ở đây.
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+        #endif
         await perform { try await LendCoordinator.start(profile) }
     }
 

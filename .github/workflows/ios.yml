@@ -50,6 +50,19 @@ jobs:
               sips -Z 1100 "shots/$lang-$screen.png" > /dev/null
             done
           done
+      - name: Bản thử miễn phí
+        run: |
+          set -o pipefail
+          xcodegen generate --spec project-free.yml
+          xcodebuild build -project LimitAppFree.xcodeproj -scheme LimitAppFree -derivedDataPath build-free \
+            -destination "id=$DEVICE" CODE_SIGNING_ALLOWED=NO | tail -30
+          app=build-free/Build/Products/Debug-iphonesimulator/LimitAppFree.app
+          id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl install "$DEVICE" "$app"
+          pid=$(xcrun simctl launch "$DEVICE" "$id" -AppleLanguages "(vi)" -AppleLocale vi | awk '{print $NF}')
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot shots/free-home.png
+          kill -0 "$pid" # App phải còn chạy, không crash lúc mở.
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots

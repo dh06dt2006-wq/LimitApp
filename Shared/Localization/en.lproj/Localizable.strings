@@ -101,3 +101,4 @@
 "Dùng thêm Truy cập được hướng dẫn của iOS: bật trong Cài đặt > Trợ năng, mở app cần cho mượn rồi bấm nút sườn 3 lần. Người mượn sẽ không thoát ra màn hình chính được." = "Add iOS Guided Access: turn it on in Settings > Accessibility, open the app to lend, then triple-click the side button. The borrower can’t go back to the Home Screen.";
 "App được phép vẫn bị khóa" = "An allowed app is still locked";
 "Nếu bạn dùng app quản lý thời gian khác, hai app có thể chặn chồng lên nhau. Hãy tạm tắt quyền Thời gian sử dụng của app kia trong Cài đặt." = "If you use another screen time app, the two can block over each other. Temporarily turn off the other app’s Screen Time access in Settings.";
+"Bản thử miễn phí: không khóa app nào" = "Free trial build: no apps are locked";

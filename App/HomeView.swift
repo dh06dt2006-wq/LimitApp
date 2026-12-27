@@ -14,6 +14,9 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
+                #if FREE_PREVIEW
+                FreePreviewNotice()
+                #endif
                 Section {
                     ForEach(model.profiles) { profile in
                         ProfileRow(
